@@ -195,6 +195,23 @@ namespace StoryCallouts
                     character.SetVariation(3, 19, 0);
                     break;
 
+                // SCOUTING THE PORT
+                case ("ScoutingThePort", "Trevor"):
+                    character.SetVariation(3, 5, 0);
+                    character.SetVariation(4, 5, 0);
+                    character.SetVariation(5, 2, 0);
+                    character.SetVariation(6, 5, 0);
+                    character.SetVariation(8, 4, 0);
+                    NativeFunction.Natives.SET_PED_PROP_INDEX(character, 0, 7, 0, true, 0);
+                    NativeFunction.Natives.SET_PED_PROP_INDEX(character, 1, 2, 0, true, 0);
+                    break;
+                case ("ScoutingThePort", "Floyd"):
+                    character.SetVariation(2, 1, 0);
+                    character.SetVariation(3, 1, 0);
+                    character.SetVariation(4, 1, 0);
+                    character.SetVariation(5, 1, 0);
+                    break;
+
                 // THE HOTEL ASSASSINATION
                 case ("TheHotelAssassination", "Franklin"):
                     character.SetVariation(3, 13, 0);
@@ -643,6 +660,9 @@ namespace StoryCallouts
 
         public static readonly CharacterDefinition Poppy =
             new CharacterDefinition("u_f_y_poppymich", "Poppy", "Mitchell", Gender.Female, new DateTime(1989, 5, 8));
+
+        public static readonly CharacterDefinition Floyd =
+            new CharacterDefinition("ig_floyd", "Floyd", "Hebert", Gender.Male, new DateTime(1, 1, 1));
     }
 
 

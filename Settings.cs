@@ -14,6 +14,7 @@ namespace StoryCallouts
         internal static bool callout_BZGasGrenades = true;
         internal static bool callout_TheJewelStoreJob = true;
         internal static bool callout_DeadManWalking = true;
+        internal static bool callout_ScoutingThePort = true;
         internal static bool callout_HoodSafari = true;
         internal static bool callout_TheHotelAssassination = true;
         internal static bool callout_GrassRoots_ThePickup = true;
@@ -83,6 +84,10 @@ namespace StoryCallouts
             callout_DeadManWalking = ini.ReadBoolean("Callouts", "DeadManWalking", true);
             Game.LogTrivial($"- Callout 'DeadManWalking' {(callout_DeadManWalking ? "[x] enabled" : "[ ] disabled")}");
             enabledCallouts += callout_DeadManWalking ? 1 : 0;
+
+            callout_ScoutingThePort = ini.ReadBoolean("Callouts", "ScoutingThePort", true);
+            Game.LogTrivial($"- Callout 'ScoutingThePort' {(callout_ScoutingThePort ? "[x] enabled" : "[ ] disabled")}");
+            enabledCallouts += callout_ScoutingThePort ? 1 : 0;
 
             callout_HoodSafari = ini.ReadBoolean("Callouts", "HoodSafari", true);
             Game.LogTrivial($"- Callout 'HoodSafari' {(callout_HoodSafari ? "[x] enabled" : "[ ] disabled")}");

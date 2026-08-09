@@ -95,6 +95,21 @@ namespace StoryCallouts
             Climb climbTask = new Climb(_ped, timeoutSec);
             _tasks.Add(climbTask);
         }
+        public void AddTakePicture(Vector3 position, string phoneModel = "prop_amb_phone", int timeoutSec = 60)
+        {
+            TakePicture takePictureTask = new TakePicture(_ped, position, phoneModel, timeoutSec);
+            _tasks.Add(takePictureTask);
+        }
+        public void AddAttachContainer(Vehicle handler, Object container, int timeoutSec = 60)
+        {
+            AttachContainer attachContainerTask = new AttachContainer(_ped, handler, container, timeoutSec);
+            _tasks.Add(attachContainerTask);
+        }
+        public void AddDropContainer(Object container, int timeoutSec = 60)
+        {
+            DropContainer dropContainerTask = new DropContainer(_ped, container, timeoutSec);
+            _tasks.Add(dropContainerTask);
+        }
 
         public void StartTasks()
         {
@@ -142,7 +157,17 @@ namespace StoryCallouts
                             }
                         });
                     }
-                    currentTask.Execute();
+                    bool taskExecuted = currentTask.Execute();
+                    if (!taskExecuted && (currentTask.GetType().Name == "DriveTo") || (currentTask.GetType().Name == "WalkTo"))
+                    {
+                        Game.LogTrivial("Drive/walk task aborted, waiting...");
+                        do
+                        {
+                            GameFiber.Wait(500);
+                        } while (Game.LocalPlayer.Character.DistanceTo(_ped) < 10);
+                        Game.LogTrivial("Restarting previous task");
+                        _currentTaskIndex--;
+                    }
                     if (Settings.debug && DEBUG_CHECKPOINT_FIBER != null && DEBUG_CHECKPOINT_FIBER.IsAlive)
                         DEBUG_CHECKPOINT_FIBER.Abort();
                     _currentTaskIndex++;
@@ -223,7 +248,7 @@ namespace StoryCallouts
         public void AbortTasks()
         {
             if (_taskFiber != null && _taskFiber.IsAlive)
-            _taskFiber.Abort();
+                _taskFiber.Abort();
             if (_ped.Exists())
                 _ped.Tasks.Clear();
 
