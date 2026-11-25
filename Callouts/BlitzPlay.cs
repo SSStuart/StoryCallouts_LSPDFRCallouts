@@ -101,7 +101,7 @@ namespace StoryCallouts.Callouts
                 {
                     GameFiber.Wait(10000);
                     Game.LogTrivial($"[{Main.pluginName} - '{this.GetType().Name}'] Spawning backup heli");
-                    Vehicle HeliBackup = Functions.RequestBackup(Trevor.Position, LSPD_First_Response.EBackupResponseType.Code3, LSPD_First_Response.EBackupUnitType.NooseAirUnit);
+                    Functions.RequestBackup(Trevor.Position, LSPD_First_Response.EBackupResponseType.Code3, LSPD_First_Response.EBackupUnitType.NooseAirUnit);
 
                     while (Trevor.Exists() && Trevor.IsAlive && !Functions.IsPedArrested(Trevor))
                     {

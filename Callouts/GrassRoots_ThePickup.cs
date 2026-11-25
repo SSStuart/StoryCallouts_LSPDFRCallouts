@@ -1,6 +1,7 @@
 ﻿using LSPD_First_Response.Mod.API;
 using LSPD_First_Response.Mod.Callouts;
 using Rage;
+using Rage.Native;
 using System.Windows.Forms;
 
 namespace StoryCallouts.Callouts
@@ -39,6 +40,9 @@ namespace StoryCallouts.Callouts
             FranklinEscape.AddDriveTask(new Vector3(1228.407f, -1291.004f, 34.80341f), 20, 8, VehicleDrivingFlags.IgnorePathFinding | VehicleDrivingFlags.DriveAroundObjects);
 
             Truck = new Vehicle("DLOADER", new Vector3(1199.80f, -1259.22f, 34.94f), 174f);
+            // Remove the extras (stuff in the back of the vehicle)
+            NativeFunction.Natives.SET_VEHICLE_EXTRA(Truck, 2, true);
+            NativeFunction.Natives.SET_VEHICLE_EXTRA(Truck, 3, true);
             Franklin.WarpIntoVehicle(Truck, -1);
 
             Drugs = new Object("prop_weed_tub_01b", new Vector3(1197.543f, -1255.969f, 35.22673f));
