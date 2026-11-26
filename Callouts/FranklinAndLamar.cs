@@ -14,7 +14,7 @@ namespace StoryCallouts.Callouts
         private LHandle Pursuit;
         private Vehicle FranklinVehicle, LamarVehicle;
         private Ped Franklin, Lamar;
-        private Object LadderBarrier;
+        private Object LadderBarrier, Egg;
         private TasksList FranklinWaypoints;
         private bool NearSpawnMessageSent, ChaseCreated;
 
@@ -41,6 +41,9 @@ namespace StoryCallouts.Callouts
                 IsEngineOn = true
             };
             Franklin.WarpIntoVehicle(FranklinVehicle, -1);
+
+            Egg = new Object("prop_employee_month_02", FranklinVehicle.GetOffsetPositionUp(1));
+            Egg.AttachTo(FranklinVehicle, 0, new Vector3(0.4f, -0.5f, 0.05f), new Rotator(-30, 0, 180));
 
             Lamar = Characters.Lamar.Create(SpawnPoint + new Vector3(-5, 0, 0), 0, this.GetType().Name);
             LamarVehicle = new Vehicle("NINEF2", SpawnPoint + new Vector3(-5, 0, 0), -20)
@@ -132,6 +135,8 @@ namespace StoryCallouts.Callouts
                 LamarVehicle.Dismiss();
             if (LadderBarrier.Exists())
                 LadderBarrier.Delete();
+            if (Egg.Exists())
+                Egg.Delete();
 
             Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
