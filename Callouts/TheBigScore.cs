@@ -684,7 +684,7 @@ namespace StoryCallouts.Callouts
             if (Barrier.Exists())
                 Barrier.Delete();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'The Big Score' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
 
         private void ModGauntlet(Vehicle vehicle)

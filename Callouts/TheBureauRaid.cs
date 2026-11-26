@@ -376,7 +376,7 @@ namespace StoryCallouts.Callouts
             if (!ParticleHandle.IsZero)
                 NativeFunction.Natives.STOP_PARTICLE_FX_LOOPED(ParticleHandle.Value, false);
 
-            Game.LogTrivial($"[{Main.pluginName}] 'The Bureau Raid' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
 
         private PoolHandle StartParticle(string dictName, string particleName, Vector3 position)

@@ -290,7 +290,7 @@ namespace StoryCallouts.Callouts
             if (DeleteDoorsFiber.IsAlive)
                 DeleteDoorsFiber.Abort();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'The Jewel Store Job' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

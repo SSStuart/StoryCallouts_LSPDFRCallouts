@@ -121,7 +121,7 @@ namespace StoryCallouts.Callouts
             if (SecurityGuard2.Exists())
                 SecurityGuard2.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Driller' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

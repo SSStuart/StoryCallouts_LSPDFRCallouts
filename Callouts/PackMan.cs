@@ -164,7 +164,7 @@ namespace StoryCallouts.Callouts
                 if (spike.Exists())
                     spike.Delete();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Pack Man' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
 
         private void JB700Logic()

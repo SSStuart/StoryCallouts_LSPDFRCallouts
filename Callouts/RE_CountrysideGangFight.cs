@@ -219,7 +219,7 @@ namespace StoryCallouts.Callouts
                     BackupBike.Dismiss();
             }
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Countryside Gang Fight' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

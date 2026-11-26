@@ -93,7 +93,7 @@ namespace StoryCallouts.Callouts
             if (EscapeVehicle.Exists())
                 EscapeVehicle.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Dead Man Walking' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

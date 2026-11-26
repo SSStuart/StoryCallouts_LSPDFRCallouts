@@ -218,7 +218,7 @@ namespace StoryCallouts.Callouts
             }
 
             if (MilitaryTruckBlip.Exists())
-                MilitaryTruckBlip.Alpha = 1 - (MathHelper.Clamp(Trevor.DistanceTo(MilitaryTruck) - 50, 0 , 50) / 50);
+                MilitaryTruckBlip.Alpha = 1 - (MathHelper.Clamp(Trevor.DistanceTo(MilitaryTruck) - 50, 0, 50) / 50);
 
             if (Game.IsKeyDown(Keys.End)
                 || (ChaseCreated && !Functions.IsPursuitStillRunning(Pursuit)))
@@ -260,7 +260,7 @@ namespace StoryCallouts.Callouts
             if (MilitaryEscortBack.Exists())
                 MilitaryEscortBack.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Military Hardware' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

@@ -162,7 +162,7 @@ namespace StoryCallouts.Callouts
             if (ArmoredTruck.Exists())
                 ArmoredTruck.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Blitz Play' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

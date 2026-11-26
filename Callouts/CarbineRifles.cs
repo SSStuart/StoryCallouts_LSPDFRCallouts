@@ -83,7 +83,7 @@ namespace StoryCallouts.Callouts
                 Ped SwatPassenger = new Ped("S_M_Y_SWAT_01", SpawnPoint.Around2D(3), SpawnHeading);
                 SwatPassenger.Inventory.GiveNewWeapon("WEAPON_SMG", 200, true);
                 SwatPassenger.WarpIntoVehicle(SwatTruck, seat);
-                
+
                 SwatPassengers.Add(SwatPassenger);
             }
 
@@ -171,7 +171,7 @@ namespace StoryCallouts.Callouts
 
             GameFiber.StartNew(PostEndLogic);
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Carbine Rifles' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
 
         private void PostEndLogic()

@@ -276,7 +276,7 @@ namespace StoryCallouts.Callouts
             if (ClipPed2.Exists())
                 ClipPed2.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Hood Safari' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

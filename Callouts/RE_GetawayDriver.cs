@@ -159,7 +159,7 @@ namespace StoryCallouts.Callouts
             if (EscapeVehicle.Exists())
                 EscapeVehicle.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Getaway Driver' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

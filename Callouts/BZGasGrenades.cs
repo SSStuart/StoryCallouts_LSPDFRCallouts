@@ -169,7 +169,7 @@ namespace StoryCallouts.Callouts
                 }
             }
 
-            Game.LogTrivial($"[{Main.pluginName}] 'BZ Gas Grenades' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
 
         private void GrenadesLogic()

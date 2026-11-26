@@ -133,7 +133,7 @@ namespace StoryCallouts.Callouts
             if (LadderBarrier.Exists())
                 LadderBarrier.Delete();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Franklin and Lamar' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

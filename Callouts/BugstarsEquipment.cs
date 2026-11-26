@@ -104,7 +104,7 @@ namespace StoryCallouts.Callouts
 
             GameFiber.StartNew(PostEndLogic);
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Bugstars Equipment' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
 
         private void PostEndLogic()

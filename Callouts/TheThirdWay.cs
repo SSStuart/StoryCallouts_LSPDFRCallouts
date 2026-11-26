@@ -185,7 +185,7 @@ namespace StoryCallouts.Callouts
             if (Crate.Exists())
                 Crate.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'The Third Way' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
 
         private void ShootoutLogic()

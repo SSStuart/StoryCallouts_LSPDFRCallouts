@@ -201,7 +201,7 @@ namespace StoryCallouts.Callouts
             if (RoadblockVehicle.Exists())
                 RoadblockVehicle.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Prologue' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

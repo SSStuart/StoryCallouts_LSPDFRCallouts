@@ -241,7 +241,7 @@ namespace StoryCallouts.Callouts
             if (Briefcase2.Exists())
                 Briefcase2.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Countryside Robbery' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

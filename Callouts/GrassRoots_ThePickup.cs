@@ -143,7 +143,7 @@ namespace StoryCallouts.Callouts
             if (PoliceCar2.Exists())
                 PoliceCar2.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Grass Roots - The Pickup' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

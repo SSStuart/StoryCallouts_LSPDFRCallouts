@@ -176,7 +176,7 @@ namespace StoryCallouts.Callouts
             if (FranklinCar.Exists())
                 FranklinCar.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Paparazzo - The Meltdown' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

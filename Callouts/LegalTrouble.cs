@@ -305,7 +305,7 @@ namespace StoryCallouts.Callouts
             if (LandingJet.Exists())
                 LandingJet.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Legal Trouble' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
 
         private void MichaelChaseLogic()

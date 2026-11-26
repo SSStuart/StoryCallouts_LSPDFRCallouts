@@ -293,7 +293,7 @@ namespace StoryCallouts.Callouts
             if (EscortVehicle.Exists())
                 EscortVehicle.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'The Hotel Assassination' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

@@ -436,7 +436,7 @@ namespace StoryCallouts.Callouts
             if (Fence3Target.Exists())
                 Fence3Target.Delete();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'The Paleto Score' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
 
         private void DetachPedFromScoop(Ped ped, bool disabledIA = false)
