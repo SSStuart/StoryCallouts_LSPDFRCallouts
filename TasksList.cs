@@ -158,7 +158,7 @@ namespace StoryCallouts
                             }
                         });
                     }
-                    bool taskExecuted = currentTask.Execute();
+                    currentTask.Execute();
                     if (Settings.debug && DEBUG_CHECKPOINT_FIBER != null && DEBUG_CHECKPOINT_FIBER.IsAlive)
                         DEBUG_CHECKPOINT_FIBER.Abort();
                     _currentTaskIndex++;
