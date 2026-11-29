@@ -123,7 +123,7 @@ namespace StoryCallouts.Callouts
             if (Truck.Exists())
                 Truck.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Trash Truck' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

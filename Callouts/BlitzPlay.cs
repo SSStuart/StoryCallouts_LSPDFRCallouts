@@ -49,6 +49,7 @@ namespace StoryCallouts.Callouts
                 Rotation = new Rotator(0, 80, 180),
                 IsPositionFrozen = true,
             };
+            Functions.SetVehicleOwnerName(ArmoredTruck, "Gruppe Sechs");
             ArmoredTruck.Position = new Vector3(889.13f, -2364.33f, 30.5f);
             ArmoredTruck.Doors[2].BreakOff();
             ArmoredTruck.Doors[3].BreakOff();
@@ -100,7 +101,7 @@ namespace StoryCallouts.Callouts
                 {
                     GameFiber.Wait(10000);
                     Game.LogTrivial($"[{Main.pluginName} - '{this.GetType().Name}'] Spawning backup heli");
-                    Vehicle HeliBackup = Functions.RequestBackup(Trevor.Position, LSPD_First_Response.EBackupResponseType.Code3, LSPD_First_Response.EBackupUnitType.NooseAirUnit);
+                    Functions.RequestBackup(Trevor.Position, LSPD_First_Response.EBackupResponseType.Code3, LSPD_First_Response.EBackupUnitType.NooseAirUnit);
 
                     while (Trevor.Exists() && Trevor.IsAlive && !Functions.IsPedArrested(Trevor))
                     {
@@ -161,7 +162,7 @@ namespace StoryCallouts.Callouts
             if (ArmoredTruck.Exists())
                 ArmoredTruck.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Blitz Play' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

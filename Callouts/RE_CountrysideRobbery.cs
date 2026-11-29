@@ -1,6 +1,7 @@
 ﻿using LSPD_First_Response.Mod.API;
 using LSPD_First_Response.Mod.Callouts;
 using Rage;
+using Rage.Native;
 using System.Windows.Forms;
 
 namespace StoryCallouts.Callouts
@@ -15,6 +16,7 @@ namespace StoryCallouts.Callouts
         private Ped Criminal1, Criminal2, StoryCharacter, Cop1, Cop2;
         private Vehicle CriminalCar, CopCar;
         private Object Briefcase1, Briefcase2;
+        private GameFiber BriefcasePickupFiber;
         private bool NearSpawnMessageSent, ChaseCreated, InitialCopsDead, CriminalsDead, PickedUpBriefcases, DroppedBriefcases;
         private int StoryCharacterVariant;
 
@@ -37,15 +39,19 @@ namespace StoryCallouts.Callouts
             Criminal1 = new Ped("A_M_Y_GENSTREET_01", new Vector3(326.88f, 2624.54f, 44.50f), 49f)
             {
                 BlockPermanentEvents = true,
-                Health = 400,
+                Health = (int)(200 * Settings.healthMultiplier)
             };
+            NativeFunction.Natives.SET_PED_CONFIG_FLAG(Criminal1, 107, Settings.disablePedRagdollWhenShot);
+            NativeFunction.Natives.SET_PED_SUFFERS_CRITICAL_HITS(Criminal1, !Settings.disableHeadShots);
             Criminal1.Inventory.GiveNewWeapon("WEAPON_PISTOL", 100, true);
 
             Criminal2 = new Ped("A_M_Y_GENSTREET_01", new Vector3(328.9166f, 2626.354f, 44.49976f), 50f)
             {
                 BlockPermanentEvents = true,
-                Health = 400,
+                Health = (int)(200 * Settings.healthMultiplier)
             };
+            NativeFunction.Natives.SET_PED_CONFIG_FLAG(Criminal2, 107, Settings.disablePedRagdollWhenShot);
+            NativeFunction.Natives.SET_PED_SUFFERS_CRITICAL_HITS(Criminal2, !Settings.disableHeadShots);
             Criminal2.Inventory.GiveNewWeapon("WEAPON_PISTOL", 100, true);
 
             CriminalCar = new Vehicle("PHOENIX", new Vector3(327.205f, 2626.989f, 43.82396f), 34f);
@@ -62,7 +68,7 @@ namespace StoryCallouts.Callouts
                 _ => Characters.Trevor.Create(new Vector3(317.0602f, 2613.423f, 44.47596f), 297, this.GetType().Name),
             };
 
-            CopCar = new Vehicle("sheriff", new Vector3(325.7083f, 2640.782f, 44.19189f), 157f)
+            CopCar = new Vehicle(Settings.countrysideRobbery_copVehicle, new Vector3(325.7083f, 2640.782f, 44.19189f), 157f)
             {
                 IsSirenOn = true
             };
@@ -137,8 +143,8 @@ namespace StoryCallouts.Callouts
             }
 
             if (!InitialCopsDead &&
-                (!Cop1.Exists() || (Cop1.Exists() && Cop1.IsDead)) &&
-                (!Cop2.Exists() || (Cop2.Exists() && Cop2.IsDead)))
+                Cop1.Exists() && Cop1.IsDead &&
+                Cop2.Exists() && Cop2.IsDead)
             {
                 Game.LogTrivial($"[{Main.pluginName} - '{this.GetType().Name}'] Initials cops dead, enabling criminals AI");
 
@@ -148,30 +154,34 @@ namespace StoryCallouts.Callouts
                 InitialCopsDead = true;
             }
 
-            if (!InitialCopsDead && !CriminalsDead &&
+            if (ChaseCreated && !InitialCopsDead && !CriminalsDead &&
                 (!Criminal1.Exists() || Criminal1.IsDead || Functions.IsPedArrested(Criminal1)) &&
                 (!Criminal2.Exists() || Criminal2.IsDead || Functions.IsPedArrested(Criminal2)) &&
                 Briefcase1.Exists() && Briefcase2.Exists())
             {
                 Game.LogTrivial($"[{Main.pluginName} - '{this.GetType().Name}'] Criminals dead/arrested, picking up briefcases");
 
-                GameFiber.StartNew(delegate
+                BriefcasePickupFiber = GameFiber.StartNew(delegate
                 {
                     GameFiber.Wait(3000);
 
-                    StoryCharacter.Tasks.GoToOffsetFromEntity(Briefcase1, 0.5f, 0f, 3f).WaitForCompletion();
+                    if (!Briefcase1.Exists() || !StoryCharacter.Exists())
+                        return;
+                    StoryCharacter.Tasks.GoToOffsetFromEntity(Briefcase1, 0.5f, 0f, 3f).WaitForCompletion(30000);
+                    if (!Briefcase1.Exists() || !StoryCharacter.Exists())
+                        return;
                     Briefcase1.AttachTo(StoryCharacter, StoryCharacter.GetBoneIndex(PedBoneId.LeftHand), new Vector3(0.15f, 0, 0), new Rotator(40, -90, -10));
-                    StoryCharacter.Tasks.GoToOffsetFromEntity(Briefcase2, 0.5f, 0f, 3f).WaitForCompletion();
-
-                    Pursuit = Functions.CreatePursuit();
-                    Functions.AddPedToPursuit(Pursuit, StoryCharacter);
-                    Functions.SetPursuitDisableAIForPed(StoryCharacter, true);
-                    Functions.SetPursuitIsActiveForPlayer(Pursuit, true);
-
+                    if (!Briefcase2.Exists() || !StoryCharacter.Exists())
+                        return;
+                    StoryCharacter.Tasks.GoToOffsetFromEntity(Briefcase2, 0.5f, 0f, 3f).WaitForCompletion(10000);
+                    if (!Briefcase2.Exists() || !StoryCharacter.Exists())
+                        return;
                     Briefcase2.AttachTo(StoryCharacter, StoryCharacter.GetBoneIndex(PedBoneId.RightHand), new Vector3(0.1f, 0, 0), new Rotator(-30, -90, -10));
                     StoryCharacter.Tasks.Flee(Game.LocalPlayer.Character, 200, -1);
 
-                    Functions.SetPursuitDisableAIForPed(StoryCharacter, false);
+                    Pursuit = Functions.CreatePursuit();
+                    Functions.AddPedToPursuit(Pursuit, StoryCharacter);
+                    Functions.SetPursuitIsActiveForPlayer(Pursuit, true);
 
                     PickedUpBriefcases = true;
                 });
@@ -207,6 +217,9 @@ namespace StoryCallouts.Callouts
             if (Pursuit != null && Functions.IsPursuitStillRunning(Pursuit))
                 Functions.ForceEndPursuit(Pursuit);
 
+            if (BriefcasePickupFiber != null && BriefcasePickupFiber.IsAlive)
+                BriefcasePickupFiber.Abort();
+
             if (EventBlip.Exists())
                 EventBlip.Delete();
             if (Criminal1.Exists())
@@ -228,7 +241,7 @@ namespace StoryCallouts.Callouts
             if (Briefcase2.Exists())
                 Briefcase2.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Countryside Robbery' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

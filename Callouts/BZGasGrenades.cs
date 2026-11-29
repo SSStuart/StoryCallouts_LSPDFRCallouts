@@ -63,10 +63,11 @@ namespace StoryCallouts.Callouts
                 Health = 400,
             };
 
-            HumaneVan = new Vehicle("boxville3", SpawnPoint, SpawnHeading)
+            HumaneVan = new Vehicle("BOXVILLE3", SpawnPoint, SpawnHeading)
             {
                 IsEngineOn = true,
             };
+            Functions.SetVehicleOwnerName(HumaneVan, "Humane Labs and Research");
             HumaneDriver.WarpIntoVehicle(HumaneVan, -1);
 
             HumaneVanBlip = new Blip(HumaneVan)
@@ -168,7 +169,7 @@ namespace StoryCallouts.Callouts
                 }
             }
 
-            Game.LogTrivial($"[{Main.pluginName}] 'BZ Gas Grenades' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
 
         private void GrenadesLogic()

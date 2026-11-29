@@ -187,7 +187,7 @@ namespace StoryCallouts.Callouts
             if (TowTruckVehicle.Exists())
                 TowTruckVehicle.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Tow Truck' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
 
         private void UpdateGPSArea(Vector3 startingPosition)

@@ -43,12 +43,13 @@ namespace StoryCallouts.Callouts
             Stretch.KeepTasks = true;
             Stretch.Inventory.GiveNewWeapon("WEAPON_PISTOL", 300, true);
 
-            LamarVehicle = new Vehicle("emperor", new Vector3(-616.1136f, -1604.719f, 26.25291f), 197)
+            LamarVehicle = new Vehicle("EMPEROR", new Vector3(-616.1136f, -1604.719f, 26.25291f), 197)
             {
                 IsPersistent = true,
                 PrimaryColor = Color.FromArgb(0, 16, 41),
             };
-            EscapeVehicle = new Vehicle("jackal", new Vector3(-593.7469f, -1711.722f, 23.18381f), 55)
+            Functions.SetVehicleOwnerName(LamarVehicle, "Lamar Davis");
+            EscapeVehicle = new Vehicle("JACKAL", new Vector3(-593.7469f, -1711.722f, 23.18381f), 55)
             {
                 IsPersistent = true,
                 PrimaryColor = Color.FromArgb(8, 8, 8),
@@ -186,7 +187,7 @@ namespace StoryCallouts.Callouts
             if (EscapeVehicle.Exists())
                 EscapeVehicle.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'The Long Stretch' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }

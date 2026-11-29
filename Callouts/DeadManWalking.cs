@@ -33,7 +33,7 @@ namespace StoryCallouts.Callouts
             Michael = Characters.Michael.Create(SpawnPoint, 0, this.GetType().Name);
             Michael.Inventory.GiveNewWeapon("WEAPON_PISTOL", 100, true);
 
-            EscapeVehicle = new Vehicle("felon", new Vector3(223.1245f, -1352.664f, 30.27094f), 234);
+            EscapeVehicle = new Vehicle("FELON", new Vector3(223.1245f, -1352.664f, 30.27094f), 234);
 
             EventBlip = new Blip(SpawnPoint)
             {
@@ -93,7 +93,7 @@ namespace StoryCallouts.Callouts
             if (EscapeVehicle.Exists())
                 EscapeVehicle.Dismiss();
 
-            Game.LogTrivial($"[{Main.pluginName}] 'Dead Man Walking' callout has ended.");
+            Game.LogTrivial($"[{Main.pluginName}] '{this.GetType().Name}' callout has ended.");
         }
     }
 }
