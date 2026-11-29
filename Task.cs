@@ -9,8 +9,29 @@ namespace StoryCallouts
         public Vector3 Position { get; protected set; }
         protected Ped _ped;
         protected int _timeoutSec;
+        protected Rage.Task _task;
 
-        public abstract void Execute();
+        public virtual bool Execute()
+        {
+            int counterSec = 0;
+            if (_task != null)
+            {
+                do
+                {
+                    GameFiber.Wait(100);
+                    counterSec++;
+                }
+                while (counterSec < _timeoutSec * 10 && _task != null && _ped.Exists() && _ped.IsAlive && (_ped.Tasks.CurrentTaskStatus == TaskStatus.InProgress || _ped.Tasks.CurrentTaskStatus == TaskStatus.Interrupted) && !Functions.IsPedGettingArrested(_ped) && !Functions.IsPedArrested(_ped));
+                if (_ped.Exists())
+                    _ped.Tasks.Clear();
+
+                if (!_ped.Exists() || !_ped.IsAlive || Functions.IsPedGettingArrested(_ped) || Functions.IsPedArrested(_ped) || Functions.IsPedStoppedByPlayer(_ped))
+                    return false;
+                else
+                    return true;
+            }
+            return true;
+        }
     }
 
     internal class Wait : Task
@@ -20,9 +41,11 @@ namespace StoryCallouts
             _ped = ped;
             _timeoutSec = timeoutSec;
         }
-        public override void Execute()
+        public override bool Execute()
         {
             GameFiber.Wait(_timeoutSec * 1000);
+
+            return base.Execute();
         }
     }
 
@@ -42,21 +65,13 @@ namespace StoryCallouts
             _timeoutSec = timeoutSec;
         }
 
-        public override void Execute()
+        public override bool Execute()
         {
-            int counterSec = 0;
             if (!_ped.IsInAnyVehicle(false) || ((_ped.CurrentVehicle.IsBoat || _ped.CurrentVehicle.Model.Name.ToUpper() == "SEASHARK") && !_ped.CurrentVehicle.IsInWater))
-                return;
-            Rage.Task task = _ped.Tasks.DriveToPosition(Position, _speed, _flags, _acceptedDistance);
+                return false;
+            _task = _ped.Tasks.DriveToPosition(Position, _speed, _flags, _acceptedDistance);
 
-            do
-            {
-                GameFiber.Wait(100);
-                counterSec++;
-            }
-            while (counterSec < _timeoutSec * 10 && task != null && _ped.Exists() && _ped.IsAlive && (_ped.Tasks.CurrentTaskStatus == TaskStatus.InProgress || _ped.Tasks.CurrentTaskStatus == TaskStatus.Interrupted) && !Functions.IsPedGettingArrested(_ped) && !Functions.IsPedArrested(_ped));
-            if (_ped.Exists())
-                _ped.Tasks.Clear();
+            return base.Execute();
         }
     }
 
@@ -69,10 +84,16 @@ namespace StoryCallouts
             _ped = ped;
             _target = target;
         }
-        public override void Execute()
+        public override bool Execute()
         {
             if (_ped.Exists() && _target.Exists())
                 _ped.Tasks.ChaseWithGroundVehicle(_target);
+
+            while (_ped.Exists() && _ped.IsAlive && _target.Exists())
+            {
+                GameFiber.Wait(500);
+            }
+            return true;
         }
     }
 
@@ -90,7 +111,7 @@ namespace StoryCallouts
             _flags = flags;
         }
 
-        public override void Execute()
+        public override bool Execute()
         {
             if (_ped.Exists() && _ped.IsInAnyVehicle(false) && _target.Exists())
             {
@@ -101,7 +122,10 @@ namespace StoryCallouts
                 {
                     GameFiber.Wait(500);
                 }
+
+                return true;
             }
+            return false;
         }
     }
 
@@ -138,26 +162,21 @@ namespace StoryCallouts
             _EntityRelativePosition = relativeTo;
         }
 
-        public override void Execute()
+        public override bool Execute()
         {
             if (_ped.Exists())
             {
                 if (_EntityRelativePosition != null)
                     Position = _EntityRelativePosition.GetOffsetPosition(Position);
 
-                int counterSec = 0;
-                Rage.Task task;
                 if (_followNavMesh)
-                    task = _ped.Tasks.FollowNavigationMeshToPosition(Position, _heading == 360 ? _ped.Heading : _heading, _speed, _acceptedDistance, _timeoutSec * 1000);
+                    _task = _ped.Tasks.FollowNavigationMeshToPosition(Position, _heading == 360 ? _ped.Heading : _heading, _speed, _acceptedDistance, _timeoutSec * 1000);
                 else
-                    task = _ped.Tasks.GoStraightToPosition(Position, _speed, _heading == 360 ? _ped.Heading : _heading, 1, _timeoutSec * 1000);
+                    _task = _ped.Tasks.GoStraightToPosition(Position, _speed, _heading == 360 ? _ped.Heading : _heading, 1, _timeoutSec * 1000);
 
-                do
-                {
-                    GameFiber.Wait(100);
-                    counterSec++;
-                }
-                while (counterSec < _timeoutSec * 10 && task != null && _ped.Exists() && _ped.IsAlive && (_ped.Tasks.CurrentTaskStatus == TaskStatus.InProgress || _ped.Tasks.CurrentTaskStatus == TaskStatus.Interrupted) && _ped.DistanceTo(Position) > _acceptedDistance && !Functions.IsPedGettingArrested(_ped) && !Functions.IsPedArrested(_ped));
+                if (!base.Execute())
+                    return false;
+
                 if (_force)
                 {
                     GameFiber.Wait(1000);
@@ -167,9 +186,9 @@ namespace StoryCallouts
                         _ped.Heading = _heading;
                     }
                 }
-                if (_ped.Exists() && _ped.IsAlive)
-                    _ped.Tasks.Clear();
+                return true;
             }
+            return false;
         }
     }
 
@@ -205,12 +224,11 @@ namespace StoryCallouts
             _timeoutSec = timeoutSec;
         }
 
-        public override void Execute()
+        public override bool Execute()
         {
             if (_ped.Exists())
             {
                 bool foundEnnemy = true;
-                int counterSec = 0;
                 if (_targetEntity == null || !_targetEntity.Exists())
                 {
                     Ped[] enemies = Main.GetNearbyEnnemies(_ped.Position);
@@ -220,21 +238,14 @@ namespace StoryCallouts
                         foundEnnemy = false;
                 }
 
-                Rage.Task task;
                 if (foundEnnemy)
-                    task = _ped.Tasks.GoToWhileAiming(Position, _targetEntity, _acceptedDistance, _speed, _fireWeapon, _firingPattern);
+                    _task = _ped.Tasks.GoToWhileAiming(Position, _targetEntity, _acceptedDistance, _speed, _fireWeapon, _firingPattern);
                 else
-                    task = _ped.Tasks.FollowNavigationMeshToPosition(Position, _ped.Heading, _speed, _acceptedDistance, _timeoutSec * 1000);
+                    _task = _ped.Tasks.FollowNavigationMeshToPosition(Position, _ped.Heading, _speed, _acceptedDistance, _timeoutSec * 1000);
 
-                do
-                {
-                    GameFiber.Wait(100);
-                    counterSec++;
-                }
-                while (counterSec < _timeoutSec * 10 && task != null && _ped.Exists() && _ped.IsAlive && (_ped.Tasks.CurrentTaskStatus == TaskStatus.InProgress || _ped.Tasks.CurrentTaskStatus == TaskStatus.Interrupted) && _ped.DistanceTo(Position) > _acceptedDistance && !Functions.IsPedGettingArrested(_ped) && !Functions.IsPedArrested(_ped));
-                if (_ped.Exists())
-                    _ped.Tasks.Clear();
+                return base.Execute();
             }
+            return false;
         }
     }
 
@@ -254,10 +265,14 @@ namespace StoryCallouts
             _timeoutSec = timeoutSec;
         }
 
-        public override void Execute()
+        public override bool Execute()
         {
             if (_ped.Exists() && _ped.IsAlive && _vehicle.Exists())
+            {
                 _ped.Tasks.EnterVehicle(_vehicle, _timeoutSec * 1000, (_seatIndex >= -1 ? _seatIndex : _vehicle.GetFreeSeatIndex() ?? -1), _speed, _flags).WaitForCompletion(_timeoutSec * 1000);
+                return true;
+            }
+            return false;
         }
     }
 
@@ -271,10 +286,14 @@ namespace StoryCallouts
             _timeoutSec = timeoutSec;
         }
 
-        public override void Execute()
+        public override bool Execute()
         {
             if (_ped.Exists() && _ped.IsAlive && _ped.IsInAnyVehicle(false))
+            {
                 _ped.Tasks.LeaveVehicle(_flags).WaitForCompletion(_timeoutSec * 1000);
+                return true;
+            }
+            return false;
         }
     }
 
@@ -288,14 +307,16 @@ namespace StoryCallouts
             _endPosition = endPosition;
             _timeoutSec = timeoutSec;
         }
-        public override void Execute()
+        public override bool Execute()
         {
             if (_ped.Exists() && _ped.IsAlive)
             {
                 _ped.Tasks.ClimbLadder().WaitForCompletion(_timeoutSec * 1000);
                 if (_ped.Exists() && _ped.IsAlive && _ped.DistanceTo(_endPosition) > 1f)
                     _ped.Position = _endPosition;
+                return true;
             }
+            return false;
         }
     }
     internal class Climb : Task
@@ -305,10 +326,84 @@ namespace StoryCallouts
             _ped = ped;
             _timeoutSec = timeoutSec;
         }
-        public override void Execute()
+        public override bool Execute()
         {
             if (_ped.Exists() && _ped.IsAlive)
+            {
                 _ped.Tasks.Climb().WaitForCompletion(_timeoutSec * 1000);
+                return true;
+            }
+            return false;
+        }
+    }
+
+    internal class TakePicture : Task
+    {
+        private readonly string _phoneModel;
+
+        public TakePicture(Ped ped, Vector3 targetPosition, string phoneModel, int timeoutSec)
+        {
+            _ped = ped;
+            Position = targetPosition;
+            _phoneModel = phoneModel;
+            _timeoutSec = timeoutSec;
+        }
+
+        public override bool Execute()
+        {
+            if (_ped.Exists() && _ped.IsAlive)
+            {
+                _ped.Face(Position);
+                GameFiber.Wait(2000);
+                Object phone = new Object(_phoneModel, _ped.GetOffsetPositionUp(-3));
+                phone.AttachTo(_ped, _ped.GetBoneIndex(PedBoneId.LeftHand), new Vector3(0.15f, 0.05f, -0.02f), new Rotator(200, 30, 30));
+                _ped.Tasks.PlayAnimation("cellphone@", "cellphone_photo_idle", 1f, AnimationFlags.UpperBodyOnly).WaitForCompletion(_timeoutSec * 1000);
+                phone.Delete();
+
+                return true;
+            }
+            return false;
+        }
+    }
+
+    internal class AttachContainer : Task
+    {
+        private readonly Vehicle _handler;
+        private readonly Object _container;
+
+        public AttachContainer(Ped ped, Vehicle handler, Object container, int timeoutSec)
+        {
+            _ped = ped;
+            _handler = handler;
+            _container = container;
+            _timeoutSec = timeoutSec;
+        }
+        public override bool Execute()
+        {
+            if (_handler.Exists() && _container.Exists())
+            {
+                _container.AttachTo(_handler, _handler.GetBoneIndex("frame_2"), new Vector3(0, 1.9f, -2.5f), new Rotator(0, 0, 90));
+                return true;
+            }
+            return false;
+        }
+    }
+
+    internal class DropContainer : Task
+    {
+        private readonly Object _container;
+
+        public DropContainer(Ped ped, Object container, int timeoutSec)
+        {
+            _ped = ped;
+            _container = container;
+            _timeoutSec = timeoutSec;
+        }
+        public override bool Execute()
+        {
+            if (_container.Exists())
+                _container.Detach();
+            return true;
         }
     }
 }

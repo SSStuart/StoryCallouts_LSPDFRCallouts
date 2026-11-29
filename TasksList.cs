@@ -95,9 +95,25 @@ namespace StoryCallouts
             Climb climbTask = new Climb(_ped, timeoutSec);
             _tasks.Add(climbTask);
         }
-
-        public void StartTasks()
+        public void AddTakePicture(Vector3 position, string phoneModel = "prop_amb_phone", int timeoutSec = 60)
         {
+            TakePicture takePictureTask = new TakePicture(_ped, position, phoneModel, timeoutSec);
+            _tasks.Add(takePictureTask);
+        }
+        public void AddAttachContainer(Vehicle handler, Object container, int timeoutSec = 60)
+        {
+            AttachContainer attachContainerTask = new AttachContainer(_ped, handler, container, timeoutSec);
+            _tasks.Add(attachContainerTask);
+        }
+        public void AddDropContainer(Object container, int timeoutSec = 60)
+        {
+            DropContainer dropContainerTask = new DropContainer(_ped, container, timeoutSec);
+            _tasks.Add(dropContainerTask);
+        }
+
+        public void StartTasks(int index = 0)
+        {
+            _currentTaskIndex = index;
             _taskFiber = GameFiber.StartNew(delegate
             {
                 if (Settings.debug)
@@ -220,17 +236,32 @@ namespace StoryCallouts
             TaskFinished = true;
         }
 
-        public void AbortTasks()
+        public int AbortTasks(bool terminate = true)
         {
             if (_taskFiber != null && _taskFiber.IsAlive)
                 _taskFiber.Abort();
+            if (Settings.debug && DEBUG_CHECKPOINT_FIBER != null && DEBUG_CHECKPOINT_FIBER.IsAlive)
+                DEBUG_CHECKPOINT_FIBER.Abort();
             if (_ped.Exists())
-                _ped.Tasks.Clear();
+            {
+                if (terminate)
+                    _ped.Tasks.Clear();
+                else
+                {
+                    if (_ped.IsInAnyVehicle(false))
+                        _ped.Tasks.PerformDrivingManeuver(VehicleManeuver.Wait);
+                    else
+                        _ped.Tasks.Pause(-1);
+                }
+
+            }
 
             if (DEBUG_BLIP.Exists())
                 DEBUG_BLIP.Delete();
 
-            TaskFinished = true;
+            TaskFinished = terminate;
+
+            return _currentTaskIndex;
         }
 
         public int GetCurrentTaskIndex()

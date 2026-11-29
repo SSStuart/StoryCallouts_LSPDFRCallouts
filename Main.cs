@@ -66,6 +66,8 @@ namespace StoryCallouts
                 Functions.RegisterCallout(typeof(Callouts.TheJewelStoreJob));
             if (Settings.callout_DeadManWalking)
                 Functions.RegisterCallout(typeof(Callouts.DeadManWalking));
+            if (Settings.callout_ScoutingThePort)
+                Functions.RegisterCallout(typeof(Callouts.ScoutingThePort));
             if (Settings.callout_HoodSafari)
                 Functions.RegisterCallout(typeof(Callouts.HoodSafari));
             if (Settings.callout_TheHotelAssassination)
