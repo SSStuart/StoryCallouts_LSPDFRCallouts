@@ -22,7 +22,6 @@ namespace StoryCallouts
                     counterSec++;
                 }
                 while (counterSec < _timeoutSec * 10 && _task != null && _ped.Exists() && _ped.IsAlive && (_ped.Tasks.CurrentTaskStatus == TaskStatus.InProgress || _ped.Tasks.CurrentTaskStatus == TaskStatus.Interrupted) && !Functions.IsPedGettingArrested(_ped) && !Functions.IsPedArrested(_ped));
-                Game.LogTrivial(_task.Status.ToString());
                 if (_ped.Exists())
                     _ped.Tasks.Clear();
 

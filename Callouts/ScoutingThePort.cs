@@ -26,8 +26,8 @@ namespace StoryCallouts.Callouts
             "He should be on his way to the ~b~container crane~w~~s~.",
             "He's moving containers with the ~b~crane~w~~s~; I hope he's certified to do that...",
             "It looks like he's going to deliver a container to the ~b~Los Santos Naval Port~w~~s~." };
-        private bool NearSpawnMessageSent, IntroductionDialog, FloydExitHandler, TrevorCraneLogicStarted, PursuitStarted, EggTriggered;
-        private int WitnessVariant;
+        private bool NearSpawnMessageSent, IntroductionDialog, FloydExitHandler, TrevorCraneLogicStarted, PursuitStarted, TaskInterrupted, EggTriggered;
+        private int WitnessVariant, InterruptedTaskIndex;
 
         public override bool OnBeforeCalloutDisplayed()
         {
@@ -169,7 +169,7 @@ namespace StoryCallouts.Callouts
             TrevorTasksAfterCrane.AddWalkTaskRelativeEntity(new Vector3(-4f, -10f, 4f), CraneBase, 1, 0.5f, false, true, 0, 20);
             TrevorTasksAfterCrane.AddClimbLadderTask(new Vector3(-106.0616f, -2404.262f, 6.002717f), 20);
             // On the ground
-            TrevorTasksAfterCrane.AddWalkTask(Truck.GetOffsetPositionRight(-2), 1.5f, 4f, true, false, 90, 60 * 3);
+            TrevorTasksAfterCrane.AddWalkTask(Truck.GetOffsetPositionRight(-2), 1.5f, 4f, true, false, 0, 60 * 3);
             TrevorTasksAfterCrane.AddEnterVehicleTask(Truck, -1);
             TrevorTasksAfterCrane.AddDriveTask(new Vector3(480.2775f, -3111.479f, 7.064042f), 30, 5, VehicleDrivingFlags.Normal | VehicleDrivingFlags.FollowTraffic, 60 * 10);
             TrevorTasksAfterCrane.AddExitVehicleTask();
@@ -189,6 +189,8 @@ namespace StoryCallouts.Callouts
             FloydExitHandler = false;
             TrevorCraneLogicStarted = false;
             PursuitStarted = false;
+            TaskInterrupted = false;
+            InterruptedTaskIndex = 0;
             EggTriggered = false;
 
             return base.OnCalloutAccepted();
@@ -204,6 +206,49 @@ namespace StoryCallouts.Callouts
                 entryDoor.Delete();
             if (exitDoor)
                 exitDoor.Delete();
+
+            if (Game.LocalPlayer.Character.DistanceTo(Trevor) < 10 && !TaskInterrupted)
+            {
+                Game.LogTrivial("Player near trevor, interrupting task");
+                if (!TrevorTasksBeforeCrane.TaskFinished)
+                {
+                    InterruptedTaskIndex = TrevorTasksBeforeCrane.AbortTasks(false);
+                    TaskInterrupted = true;
+                    Game.LogTrivial($"Before crane tasks interrupted at {InterruptedTaskIndex}");
+                }
+                else if (TrevorTasksBeforeCrane.TaskFinished && !TrevorTasksAfterCrane.TaskFinished)
+                {
+                    InterruptedTaskIndex = TrevorTasksAfterCrane.AbortTasks(false);
+                    TaskInterrupted = true;
+                    Game.LogTrivial($"After crane tasks interrupted at {InterruptedTaskIndex}");
+                }
+
+                Game.LogTrivial("Waiting for player to go away, or Trevor to be arrested...");
+                while (Game.LocalPlayer.Character.DistanceTo(Trevor) < 12 && !Functions.IsPedArrested(Trevor) && !Functions.IsPedGettingArrested(Trevor) && Trevor.IsAlive)
+                {
+                    GameFiber.Wait(500);
+                }
+                if (!Functions.IsPedArrested(Trevor) && !Functions.IsPedGettingArrested(Trevor) && Trevor.IsAlive)
+                {
+                    Game.LogTrivial("Trevor is free, resuming task");
+                    if (!TrevorTasksBeforeCrane.TaskFinished)
+                    {
+                        TrevorTasksBeforeCrane.StartTasks(InterruptedTaskIndex);
+                        TaskInterrupted = false;
+                        Game.LogTrivial("Before crane tasks resumed");
+                    }
+                    else if (TrevorTasksBeforeCrane.TaskFinished && !TrevorTasksAfterCrane.TaskFinished)
+                    {
+                        TrevorTasksAfterCrane.StartTasks(InterruptedTaskIndex);
+                        TaskInterrupted = false;
+                        Game.LogTrivial("After crane tasks resumed");
+                    }
+                }
+                else
+                {
+                    End();
+                }
+            }
 
             if (!NearSpawnMessageSent && Game.LocalPlayer.Character.DistanceTo2D(SpawnPoint) < 200)
             {
@@ -239,26 +284,6 @@ namespace StoryCallouts.Callouts
                         GameFiber.Wait(8000);
 
                         Game.DisplaySubtitle((WitnessVariant == 0 ? "<C>Union boss:</C> " : "<C>Worker:</C> ") + TrevorTaskDialog[0]);
-
-                        //TrevorScaredFiber = GameFiber.StartNew(delegate
-                        //{
-                        //    while (!PursuitStarted && Trevor.Exists())
-                        //    {
-                        //        GameFiber.Wait(2000);
-                        //        if (Game.LocalPlayer.Character.DistanceTo(Trevor) < 5)
-                        //        {
-                        //            TrevorTasksBeforeCrane.AbortTasks();
-                        //            TrevorTasksAfterCrane.AbortTasks();
-                        //            if (CraneLogicFiber != null && CraneLogicFiber.IsAlive)
-                        //                CraneLogicFiber.Abort();
-                        //            Pursuit = Functions.CreatePursuit();
-                        //            Functions.AddPedToPursuit(Pursuit, Trevor);
-                        //            Functions.SetPursuitIsActiveForPlayer(Pursuit, true);
-
-                        //            PursuitStarted = true;
-                        //        }
-                        //    }
-                        //});
 
                         GameFiber.Wait(4000);
 
@@ -302,7 +327,7 @@ namespace StoryCallouts.Callouts
                 }
             }
 
-            if (!FloydExitHandler && TrevorTasksBeforeCrane.GetCurrentTaskIndex() >= 13)
+            if (!TaskInterrupted && !FloydExitHandler && TrevorTasksBeforeCrane.GetCurrentTaskIndex() >= 13)
             {
                 Floyd.Detach();
                 Floyd.Position = Handler.GetOffsetPosition(new Vector3(-1.3f, -0.2f, -10f));
@@ -311,12 +336,16 @@ namespace StoryCallouts.Callouts
                 Floyd.Heading = Handler.Heading + 40f;
                 Floyd.Tasks.PlayAnimation("missheistdockssetup1ig_14", "floyd_climb_down", 1f, AnimationFlags.None).WaitForCompletion(10000);
                 GameFiber.Wait(2000);
-                Floyd.Tasks.EnterVehicle(Truck, 0);
+                GameFiber.StartNew(delegate
+                {
+                    Floyd.Tasks.FollowNavigationMeshToPosition(Truck.GetOffsetPositionRight(2), 180, 1).WaitForCompletion(60000);
+                    Floyd.Tasks.EnterVehicle(Truck, 0);
+                });
 
                 FloydExitHandler = true;
             }
 
-            if (!TrevorCraneLogicStarted && TrevorTasksBeforeCrane.TaskFinished)
+            if (!TaskInterrupted && !TrevorCraneLogicStarted && TrevorTasksBeforeCrane.TaskFinished)
             {
                 Trevor.AttachTo(CraneCabin, 0, new Vector3(0.1f, -1.5f, -1.8f), new Rotator());
                 Trevor.Tasks.PlayAnimation("missheistdockssetup1trevor_crane", "idle", 1f, AnimationFlags.Loop);
@@ -351,7 +380,7 @@ namespace StoryCallouts.Callouts
             }
 
             if (Game.IsKeyDown(Keys.End)
-                || ((PursuitStarted && Functions.IsPursuitStillRunning(Pursuit)) || TrevorTasksAfterCrane.TaskFinished))
+                || (Trevor.IsDead || (PursuitStarted && Functions.IsPursuitStillRunning(Pursuit)) || TrevorTasksAfterCrane.TaskFinished))
                 End();
         }
 
