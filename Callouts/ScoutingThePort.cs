@@ -13,20 +13,19 @@ namespace StoryCallouts.Callouts
     {
         private Vector3 SpawnPoint;
         private Blip EventBlip;
-        private LHandle Pursuit;
         private Ped Trevor, Floyd, Witness;
         private Vehicle Handler, Truck, Trailer;
         private Object SmallContainer, LargeContainer, CraneBase, CraneCabin, CraneHandler, CraneWheel1, CraneWheel2, CraneWheel3, CraneWheel4, CraneWheel5, CraneWheel6, CraneWheel7, CraneWheel8, Egg;
         private List<Object> CraneGroup;
         //private List<int> CraneRopes;
         private TasksList TrevorTasksBeforeCrane, TrevorTasksAfterCrane;
-        private GameFiber TrevorScaredFiber, CraneLogicFiber;
+        private GameFiber CraneLogicFiber;
         private string[] TrevorTaskDialog = {
             "He should be using the ~b~container handler~w~~s~ to move containers.",
             "He should be on his way to the ~b~container crane~w~~s~.",
             "He's moving containers with the ~b~crane~w~~s~; I hope he's certified to do that...",
             "It looks like he's going to deliver a container to the ~b~Los Santos Naval Port~w~~s~." };
-        private bool NearSpawnMessageSent, IntroductionDialog, FloydExitHandler, TrevorCraneLogicStarted, PursuitStarted, TaskInterrupted, EggTriggered;
+        private bool NearSpawnMessageSent, IntroductionDialog, FloydExitHandler, TrevorCraneLogicStarted, TaskInterrupted, EggTriggered;
         private int WitnessVariant, InterruptedTaskIndex;
 
         public override bool OnBeforeCalloutDisplayed()
@@ -188,7 +187,6 @@ namespace StoryCallouts.Callouts
             IntroductionDialog = false;
             FloydExitHandler = false;
             TrevorCraneLogicStarted = false;
-            PursuitStarted = false;
             TaskInterrupted = false;
             InterruptedTaskIndex = 0;
             EggTriggered = false;
@@ -329,6 +327,8 @@ namespace StoryCallouts.Callouts
 
             if (!TaskInterrupted && !FloydExitHandler && TrevorTasksBeforeCrane.GetCurrentTaskIndex() >= 13)
             {
+                Game.LogTrivial($"[{Main.pluginName} - '{this.GetType().Name}'] Detaching Floyd from Handler");
+
                 Floyd.Detach();
                 Floyd.Position = Handler.GetOffsetPosition(new Vector3(-1.3f, -0.2f, -10f));
                 GameFiber.Yield();
@@ -347,6 +347,8 @@ namespace StoryCallouts.Callouts
 
             if (!TaskInterrupted && !TrevorCraneLogicStarted && TrevorTasksBeforeCrane.TaskFinished)
             {
+                Game.LogTrivial($"[{Main.pluginName} - '{this.GetType().Name}'] Attaching Trevor to Crane and starting sequence");
+
                 Trevor.AttachTo(CraneCabin, 0, new Vector3(0.1f, -1.5f, -1.8f), new Rotator());
                 Trevor.Tasks.PlayAnimation("missheistdockssetup1trevor_crane", "idle", 1f, AnimationFlags.Loop);
 
@@ -358,6 +360,8 @@ namespace StoryCallouts.Callouts
             // Relocate the player if stuck inside the cabin
             if (Game.LocalPlayer.Character.DistanceTo(CraneCabin.GetOffsetPosition(new Vector3(0, -1.5f, -1.5f))) < 1f && Game.LocalPlayer.Character.IsSprinting)
             {
+                Game.LogTrivial($"[{Main.pluginName} - '{this.GetType().Name}'] Player stuck inside Crane cabin, teleporting out");
+
                 Game.LocalPlayer.HasControl = false;
                 Game.FadeScreenOut(200, true);
                 Game.LocalPlayer.Character.Position = CraneCabin.GetOffsetPosition(new Vector3(-1.5f, -1.5f, -1.5f));
@@ -368,6 +372,8 @@ namespace StoryCallouts.Callouts
 
             if (Game.LocalPlayer.Character.DistanceTo(new Vector3(-48.6f, -2442.9f, 6.3f)) < 1 && Game.IsControlPressed(0, GameControl.Context) && !EggTriggered)
             {
+                Game.LogTrivial($"[{Main.pluginName} - '{this.GetType().Name}'] What's this button? Woops");
+
                 World.SpawnExplosion(CraneCabin.Position, 1, 20f, true, false, 0.5f);
                 foreach (var CranePart in CraneGroup)
                 {
@@ -380,7 +386,7 @@ namespace StoryCallouts.Callouts
             }
 
             if (Game.IsKeyDown(Keys.End)
-                || (Trevor.IsDead || (PursuitStarted && Functions.IsPursuitStillRunning(Pursuit)) || TrevorTasksAfterCrane.TaskFinished))
+                || Trevor.IsDead || TrevorTasksAfterCrane.TaskFinished)
                 End();
         }
 
@@ -390,8 +396,6 @@ namespace StoryCallouts.Callouts
 
             base.End();
 
-            if (TrevorScaredFiber != null && TrevorScaredFiber.IsAlive)
-                TrevorScaredFiber.Abort();
             if (CraneLogicFiber != null && CraneLogicFiber.IsAlive)
                 CraneLogicFiber.Abort();
 
@@ -439,7 +443,7 @@ namespace StoryCallouts.Callouts
             float craneSpeed = 0f;
             GameFiber.StartNew(delegate
             {
-                while (Trevor.Exists() && Trevor.IsAlive && !Functions.IsPedGettingArrested(Trevor) && !Functions.IsPedArrested(Trevor) && Functions.IsCalloutRunning() && !PursuitStarted)
+                while (Trevor.Exists() && Trevor.IsAlive && !Functions.IsPedGettingArrested(Trevor) && !Functions.IsPedArrested(Trevor) && Functions.IsCalloutRunning())
                 {
                     GameFiber.Yield();
                 }
