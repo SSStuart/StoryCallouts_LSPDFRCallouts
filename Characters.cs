@@ -126,6 +126,27 @@ namespace StoryCallouts
                     character.SetVariation(5, 2, 0);
                     break;
 
+                // FATHER/SON
+                case ("FatherSon", "Michael"):
+                    character.SetVariation(3, 8, 0);
+                    character.SetVariation(4, 28, 1);
+                    character.SetVariation(6, 1, 0);
+                    character.SetVariation(11, 2, 0);
+                    break;
+                case ("FatherSon", "Franklin"):
+                    character.SetVariation(0, 0, 5);
+                    character.SetVariation(1, 3, 0);
+                    character.SetVariation(2, 2, 0);
+                    character.SetVariation(3, 8, 2);
+                    character.SetVariation(4, 8, 0);
+                    character.SetVariation(6, 11, 0);
+                    character.SetVariation(8, 14, 0);
+                    NativeFunction.Natives.SET_PED_PROP_INDEX(character, 0, 16, 0, true, 0);
+                    break;
+                case ("FatherSon", "James"):
+                    character.SetVariation(2, 1, 0);
+                    break;
+
                 // THE LONG STRETCH
                 case ("TheLongStretch", "Franklin"):
                     character.SetVariation(3, 17, 2);
@@ -629,6 +650,9 @@ namespace StoryCallouts
         public static readonly CharacterDefinition Trevor =
             new CharacterDefinition("player_two", "Trevor", "Philips", Gender.Male, new DateTime(1, 1, 1));
 
+        public static readonly CharacterDefinition Jimmy =
+            new CharacterDefinition("ig_jimmydisanto", "James", "De Santa", Gender.Male, new DateTime(1993, 8, 23));
+
         public static readonly CharacterDefinition Brad =
             new CharacterDefinition("ig_brad", "Bradley", "Snider", Gender.Male, new DateTime(1, 1, 1));
 
@@ -806,5 +830,8 @@ namespace StoryCallouts
 
         public static readonly VehicleDefinition TrevorCar =
             new VehicleDefinition("BODHI2", Color.FromArgb(71, 14, 14), Color.FromArgb(8, 8, 8), Color.FromArgb(0, 8, 8, 8), "BETTY 32", "Trevor Philips");
+
+        public static readonly VehicleDefinition AmandaCar =
+            new VehicleDefinition("SENTINEL2", Color.FromArgb(255, 138, 11, 0), Color.FromArgb(255, 138, 11, 0), Color.FromArgb(0, 240, 240, 240), "KRYST4L", "Amanda De Santa");
     }
 }

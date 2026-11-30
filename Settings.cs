@@ -12,6 +12,7 @@ namespace StoryCallouts
 
         internal static bool callout_Prologue = false;
         internal static bool callout_FranklinAndLamar = true;
+        internal static bool callout_FatherSon = true;
         internal static bool callout_TheLongStretch = true;
         internal static bool callout_CarbineRifles = true;
         internal static bool callout_BugstarsEquipment = true;
@@ -77,7 +78,7 @@ namespace StoryCallouts
             healthMultiplier = (float)ini.ReadDouble("Difficulty", "healthMultiplier", 1.0f);
             Game.LogTrivial($"- Suspects health multiplier: {healthMultiplier}");
 
-            
+
             callout_Prologue = ini.ReadBoolean("Callouts", "Prologue", true);
             Game.LogTrivial($"- Callout 'Prologue' {(callout_Prologue ? "[x] enabled" : "[ ] disabled")}");
             enabledCallouts += callout_Prologue ? 1 : 0;
@@ -85,6 +86,10 @@ namespace StoryCallouts
             callout_FranklinAndLamar = ini.ReadBoolean("Callouts", "FranklinAndLamar", true);
             Game.LogTrivial($"- Callout 'FranklinAndLamar' {(callout_FranklinAndLamar ? "[x] enabled" : "[ ] disabled")}");
             enabledCallouts += callout_FranklinAndLamar ? 1 : 0;
+
+            callout_FatherSon = ini.ReadBoolean("Callouts", "FatherSon", true);
+            Game.LogTrivial($"- Callout 'FatherSon' {(callout_FatherSon ? "[x] enabled" : "[ ] disabled")}");
+            enabledCallouts += callout_FatherSon ? 1 : 0;
 
             callout_TheLongStretch = ini.ReadBoolean("Callouts", "TheLongStretch", true);
             Game.LogTrivial($"- Callout 'TheLongStretch' {(callout_TheLongStretch ? "[x] enabled" : "[ ] disabled")}");

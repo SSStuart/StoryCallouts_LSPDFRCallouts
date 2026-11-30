@@ -54,6 +54,8 @@ namespace StoryCallouts
                 Functions.RegisterCallout(typeof(Callouts.Prologue));
             if (Settings.callout_FranklinAndLamar)
                 Functions.RegisterCallout(typeof(Callouts.FranklinAndLamar));
+            if (Settings.callout_FatherSon)
+                Functions.RegisterCallout(typeof(Callouts.FatherSon));
             if (Settings.callout_TheLongStretch)
                 Functions.RegisterCallout(typeof(Callouts.TheLongStretch));
             if (Settings.callout_CarbineRifles)
