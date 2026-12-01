@@ -96,7 +96,7 @@ namespace StoryCallouts.Callouts
             Soldiers = new List<Ped>();
             for (int soldierNb = -1; soldierNb < MathHelper.Min(MilitaryEscortFront.PassengerCapacity, 3); soldierNb++)
             {
-                Ped soldier = new Ped((MathHelper.GetRandomInteger(2) == 0 ? "S_M_Y_MARINE_03" : "S_M_M_MARINE_01"), MilitaryEscortFront.Position.Around2D(5), 0);
+                Ped soldier = new Ped(MathHelper.GetRandomInteger(2) == 0 ? "S_M_Y_MARINE_03" : "S_M_M_MARINE_01", MilitaryEscortFront.Position.Around2D(5), 0);
                 Soldiers.Add(soldier);
                 soldier.Inventory.GiveNewWeapon("WEAPON_CARBINERIFLE", 200, true);
                 soldier.WarpIntoVehicle(MilitaryEscortFront, soldierNb);
@@ -108,7 +108,7 @@ namespace StoryCallouts.Callouts
             };
             for (int soldierNb = -1; soldierNb < MathHelper.Min(MilitaryEscortBack.PassengerCapacity, 3); soldierNb++)
             {
-                Ped soldier = new Ped((MathHelper.GetRandomInteger(2) == 0 ? "S_M_Y_MARINE_03" : "S_M_M_MARINE_01"), MilitaryEscortBack.Position.Around2D(5), 0);
+                Ped soldier = new Ped(MathHelper.GetRandomInteger(2) == 0 ? "S_M_Y_MARINE_03" : "S_M_M_MARINE_01", MilitaryEscortBack.Position.Around2D(5), 0);
                 Soldiers.Add(soldier);
                 soldier.Inventory.GiveNewWeapon("WEAPON_CARBINERIFLE", 200, true);
                 soldier.WarpIntoVehicle(MilitaryEscortBack, soldierNb);

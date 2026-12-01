@@ -110,7 +110,7 @@ namespace StoryCallouts.Callouts
         private void PostEndLogic()
         {
             Game.LogTrivial($"[{Main.pluginName} - '{this.GetType().Name}'] Executing post-end logic...");
-            if (!BugstarsVan.Exists() || BugstarsVan.IsUpsideDown || BugstarsVan.EngineHealth <= 300 && Game.LocalPlayer.Character.DistanceTo(BugstarsVan) < 200)
+            if (!BugstarsVan.Exists() || BugstarsVan.IsUpsideDown || BugstarsVan.EngineHealth <= 300 || Game.LocalPlayer.Character.DistanceTo(BugstarsVan) > 200)
             {
                 Game.LogTrivial($"[{Main.pluginName} - '{this.GetType().Name}'] Van not driveable/too far, ending");
                 if (BugstarsVan.Exists())

@@ -115,8 +115,8 @@ namespace StoryCallouts
             Game.LogTrivial($"- Callout 'DeadManWalking' {(callout_DeadManWalking ? "[x] enabled" : "[ ] disabled")}");
             enabledCallouts += callout_DeadManWalking ? 1 : 0;
 
-            callout_ScoutingThePort = ini.ReadBoolean("Callouts", "ScoutingThePort", true);
-            Game.LogTrivial($"- Callout 'ScoutingThePort' {(callout_ScoutingThePort ? "[x] enabled" : "[ ] disabled")}");
+            callout_ScoutingThePort = ini.ReadBoolean("Callouts", "Test_ScoutingThePort", true);
+            Game.LogTrivial($"- Callout [Test] 'ScoutingThePort' {(callout_ScoutingThePort ? "[x] enabled" : "[ ] disabled")}");
             enabledCallouts += callout_ScoutingThePort ? 1 : 0;
 
             callout_HoodSafari = ini.ReadBoolean("Callouts", "HoodSafari", true);
@@ -241,6 +241,8 @@ namespace StoryCallouts
                 ini.Write("Callouts", "Prologue", false);
             if (!ini.DoesKeyExist("Callouts", "FranklinAndLamar"))
                 ini.Write("Callouts", "FranklinAndLamar", true);
+            if (!ini.DoesKeyExist("Callouts", "FatherSon"))
+                ini.Write("Callouts", "FatherSon", true);
             if (!ini.DoesKeyExist("Callouts", "TheLongStretch"))
                 ini.Write("Callouts", "TheLongStretch", true);
             if (!ini.DoesKeyExist("Callouts", "CarbineRifles"))
@@ -253,6 +255,8 @@ namespace StoryCallouts
                 ini.Write("Callouts", "TheJewelStoreJob", true);
             if (!ini.DoesKeyExist("Callouts", "DeadManWalking"))
                 ini.Write("Callouts", "DeadManWalking", true);
+            if (!ini.DoesKeyExist("Callouts", "Test_ScoutingThePort"))
+                ini.Write("Callouts", "Test_ScoutingThePort", true);
             if (!ini.DoesKeyExist("Callouts", "HoodSafari"))
                 ini.Write("Callouts", "HoodSafari", true);
             if (!ini.DoesKeyExist("Callouts", "TheHotelAssassination"))

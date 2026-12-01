@@ -45,7 +45,7 @@ namespace StoryCallouts
         {
             if (!Settings.useStoryModeCharacters)
             {
-                Ped randomPed = new Ped((callout == "ThePaletoScore" && Forename != "Franklin" ? "mp_m_freemode_01" : PedModels[MathHelper.GetRandomInteger(PedModels.Count)]), postion, heading)
+                Ped randomPed = new Ped(callout == "ThePaletoScore" && Forename != "Franklin" ? "mp_m_freemode_01" : PedModels[MathHelper.GetRandomInteger(PedModels.Count)], postion, heading)
                 {
                     IsPersistent = true,
                     BlockPermanentEvents = blockPermanentEvents,
